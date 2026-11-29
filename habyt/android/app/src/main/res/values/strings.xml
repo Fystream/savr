@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Habyt</string>
+    <string name="title_activity_main">Habyt</string>
+    <string name="package_name">habyt.app</string>
+    <string name="custom_url_scheme">habyt.app</string>
+    <string name="widget_desc">Tick today\'s habits from your home screen</string>
+</resources>

@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<title>Habyt</title>
+<style>
+:root{--bg:#FFFFFF;--sf:#F4F4F6;--sf2:#EAEAEE;--line:#E6E6EA;--ink:#111113;--muted:#6E6E78;--acc:#4C6FFF;--acc-soft:#ECF0FF;--on-acc:#FFFFFF;--bad:#C0392B;--shadow:0 1px 2px rgba(0,0,0,.04)}
+body.dark{--bg:#0C0C0E;--sf:#17171A;--sf2:#222227;--line:#26262B;--ink:#F3F3F5;--muted:#9A9AA4;--acc-soft:#1A2147;--bad:#FF6B5E}
+body[data-acc="sunset"]{--acc:#F26B2D;--acc-soft:#FFF0E8}body.dark[data-acc="sunset"]{--acc-soft:#3A1F12}
+body[data-acc="amber"]{--acc:#E9A80F;--acc-soft:#FFF6DE;--on-acc:#111113}body.dark[data-acc="amber"]{--acc-soft:#352A0C}
+body[data-acc="mono"]{--acc:#111113;--acc-soft:#F0F0F2;--on-acc:#FFFFFF}body.dark[data-acc="mono"]{--acc:#F3F3F5;--acc-soft:#26262B;--on-acc:#0C0C0E}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
+.app{max-width:520px;margin:0 auto;min-height:100vh;padding:calc(18px + env(safe-area-inset-top)) 20px 110px;display:flex;flex-direction:column;gap:14px}
+h1{font-size:30px;font-weight:700;letter-spacing:-.035em;margin:0;line-height:1.1}h2{font-size:20px;font-weight:650;letter-spacing:-.02em;margin:0}
+.lbl{font-size:13px;color:var(--muted);font-weight:500}
+.muted{color:var(--muted)}.small{font-size:13px}
+.row{display:flex;gap:8px;align-items:center}.wrap{flex-wrap:wrap}.stack{display:flex;flex-direction:column;gap:10px}.between{justify-content:space-between}
+.card{background:var(--sf);border-radius:18px;padding:16px}
+.btn{min-height:50px;border-radius:14px;border:0;background:var(--sf);font-weight:600;font-size:15px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.pri{background:var(--ink);color:var(--bg)}.btn.acc{background:var(--acc);color:var(--on-acc)}
+.btn.sm{min-height:40px;font-size:14px;padding:0 14px;border-radius:12px}.btn.danger{color:var(--bad)}.btn.ghost{background:none}
+.input{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 14px;font-size:16px;width:100%;min-width:0}
+.input:focus{outline:2px solid var(--acc);outline-offset:-1px;border-color:transparent}
+.field{display:flex;flex-direction:column;gap:6px}.field>label{font-size:13px;color:var(--muted);font-weight:500}
+.chip{min-height:38px;padding:0 13px;border-radius:99px;border:1px solid var(--line);background:var(--bg);font-size:14px;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.prog{height:6px;border-radius:99px;background:var(--sf2);overflow:hidden}.prog>span{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .4s}
+.hrow{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:18px;background:var(--sf);transition:background .2s}
+.hrow.done{background:var(--acc-soft)}.hrow.lock{opacity:.55}
+.tk{width:44px;height:44px;border-radius:50%;border:2px solid var(--sf2);background:var(--bg);display:grid;place-items:center;flex:none;transition:transform .15s,background .2s,border-color .2s}
+.hrow.done .tk{background:var(--acc);border-color:var(--acc)}
+.tk:active{transform:scale(.88)}.pop{animation:pop .4s ease}@keyframes pop{40%{transform:scale(1.2)}}
+.hb{flex:1;min-width:0;border:0;background:none;text-align:left;padding:4px 0;display:flex;flex-direction:column;gap:3px}
+.hn{font-weight:600;font-size:16px;line-height:1.3;overflow-wrap:anywhere}.hm{font-size:13px;color:var(--muted);line-height:1.35}.hm.warn{color:var(--acc);font-weight:600}
+body[data-acc="amber"] .hm.warn{color:#A87400}body.dark[data-acc="amber"] .hm.warn{color:var(--acc)}
+.hs{font-size:13px;font-weight:600;color:var(--muted);text-align:right;flex:none;min-width:34px;font-variant-numeric:tabular-nums}
+.hs b{display:block;font-size:17px;color:var(--ink)}
+nav.tabs:empty{display:none}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px max(8px,calc(50% - 260px)) calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav.tabs button{border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;justify-content:center;font-size:11px;font-weight:600}
+nav.tabs button[aria-current="page"]{color:var(--ink)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;z-index:10;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.sheet{background:var(--bg);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;animation:up .25s ease}
+@keyframes up{from{transform:translateY(30px);opacity:.5}}
+.x{width:40px;height:40px;border-radius:50%;border:0;background:var(--sf);display:grid;place-items:center;flex:none}
+.err{color:var(--bad);font-size:14px;font-weight:500}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.area{border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:84px}
+.area[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.area b{font-size:15px}.area span{font-size:12px;color:var(--muted)}
+.opt{border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:14px;text-align:left;width:100%;display:flex;flex-direction:column;gap:3px;min-height:60px}
+.opt b{font-weight:600}.opt span{font-size:13px;color:var(--muted)}
+.steps{display:flex;gap:6px}.steps i{flex:1;height:3px;border-radius:2px;background:var(--sf2)}.steps i.on{background:var(--ink)}
+.plan{font-size:22px;font-weight:650;letter-spacing:-.02em;line-height:1.35}
+.plan em{font-style:normal;color:var(--acc)}body[data-acc="amber"]:not(.dark) .plan em{color:#A87400}
+.stat{font-size:24px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:110px}.week div{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}.week i{width:100%;max-width:28px;border-radius:6px;background:var(--acc);min-height:4px}.week i.zero{background:var(--sf2)}.week span{font-size:11px;color:var(--muted);font-weight:600}.week span.t{color:var(--ink)}
+.heat{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.heat span{aspect-ratio:1;border-radius:4px;background:var(--sf2)}.heat span.on{background:var(--acc)}.heat span.na{background:transparent;border:1px dashed var(--line)}.heat span.p{background:repeating-linear-gradient(45deg,var(--sf2),var(--sf2) 2px,transparent 2px,transparent 5px)}.heat span.today{outline:2px solid var(--ink);outline-offset:-2px}
+.ms{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.ms:last-child{border:0}
+.dot{width:28px;height:28px;border-radius:50%;background:var(--sf2);display:grid;place-items:center;flex:none}.ms.on .dot{background:var(--acc)}
+.sw{width:44px;height:44px;border-radius:50%;border:0;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}.sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--sf);border-radius:12px;padding:3px;gap:3px}.seg button{border:0;background:none;border-radius:9px;min-height:38px;font-size:14px;font-weight:600;color:var(--muted)}.seg button[aria-pressed="true"]{background:var(--bg);color:var(--ink);box-shadow:var(--shadow),0 0 0 1px var(--line)}
+.navb{width:40px;height:40px;border-radius:50%;border:0;background:var(--sf);display:grid;place-items:center}.navb:disabled{opacity:.3}
+.list{background:var(--sf);border-radius:18px;padding:4px 16px}
+.li{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:54px;border:0;background:none;width:100%;text-align:left;border-bottom:1px solid var(--line);padding:8px 0}.li:last-child{border:0}
+.note{font-size:14px;line-height:1.5;color:var(--muted);padding:2px 2px}
+.note b{color:var(--ink);font-weight:600}
+.timer{display:flex;flex-direction:column;align-items:center;gap:18px;padding:8px 0}
+.ring{position:relative;flex:none}.ring svg{transform:rotate(-90deg);display:block}.ring b{position:absolute;inset:0;display:grid;place-items:center}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(14px + env(safe-area-inset-top));background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:14px;font-weight:600;font-size:14px;z-index:20;max-width:calc(100% - 32px);text-align:center;animation:drop .25s ease}
+.toast.win{background:var(--acc);color:var(--on-acc)}@keyframes drop{from{transform:translate(-50%,-10px);opacity:0}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}#fx i{position:absolute;top:-12px;width:7px;height:11px;border-radius:2px;animation:fall 1.5s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.6}}
+.more{border:0;background:none;color:var(--muted);font-weight:600;font-size:14px;padding:6px 0;text-align:left}
+#wrapL:empty{display:none}
+.wrp{position:fixed;inset:0;z-index:40;background:#0C0C0E;color:#F3F3F5;display:flex;flex-direction:column;user-select:none;animation:fade .25s}
+.wrp .bars{display:flex;gap:4px;padding:calc(14px + env(safe-area-inset-top)) 16px 0}.wrp .bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.25)}.wrp .bars i.on{background:#fff}
+.wrp .wx{position:absolute;top:calc(24px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;z-index:3}
+.wrp .sl{flex:1;display:flex;flex-direction:column;justify-content:center;padding:24px 28px 40px;gap:14px;max-width:520px;margin:0 auto;width:100%;animation:up .35s ease}
+.wrp .k{font-size:15px;font-weight:600;color:rgba(255,255,255,.6)}.wrp .big{font-size:84px;font-weight:800;letter-spacing:-.05em;line-height:.95;color:var(--acc)}
+body[data-acc="mono"] .wrp .big{color:#fff}
+.wrp .t{font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.15}.wrp .s{font-size:16px;line-height:1.5;color:rgba(255,255,255,.7)}
+.wrp .g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wrp .g div{background:rgba(255,255,255,.08);border-radius:16px;padding:14px}.wrp .g b{display:block;font-size:28px;letter-spacing:-.03em}.wrp .g span{font-size:13px;color:rgba(255,255,255,.6)}
+.wrp .hint{text-align:center;font-size:12px;color:rgba(255,255,255,.4);padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+.shot{width:100%;border-radius:16px;display:block;box-shadow:0 0 0 1px var(--line)}
+.bdots{display:flex;gap:4px}.bdots i{width:10px;height:10px;border-radius:3px;background:var(--sf2)}.bdots i.on{background:var(--acc)}
+@media (prefers-reduced-motion:reduce){#fx{display:none}*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-acc="cobalt">
+<div class="app" id="app"></div>
+<nav class="tabs" id="tabs" aria-label="Main"></nav>
+<div id="layer"></div><div id="wrapL"></div><div id="toast" role="status" aria-live="polite"></div><div id="fx" aria-hidden="true"></div>
+<script>
+(function(){'use strict';
+var KEY='mit-habits-v1',DAY=864e5,APP='Habyt',MAXH=10;
+/* 12 areas, each with starter habits: [habit, tiny version, cue, make-it-easy tip] */
+var AREAS=[
+['study','Study','Exams, school, grades',[['Study for 25 minutes','Open my notes','After I put my school bag down','Keep your notes on the desk, already open.'],['Do 5 practice questions','Do 1 question','After I get home','Pick tomorrow’s questions tonight.'],['Review 10 flashcards','Review 1 flashcard','After dinner','Put the deck where you eat.'],['Revise today’s class','Read today’s notes once','After I change out of uniform','Do it before you unlock your phone.'],['Read a chapter','Read 1 page','Before bed','Leave the book on your pillow.'],['Plan tomorrow’s study','Write 1 task','After dinner','Keep a sticky note on your desk.']]],
+['fitness','Fitness','Strength, sport, moving',[['Work out for 30 minutes','Put on workout clothes','After school','Lay your clothes out the night before.'],['Do push-ups','Do 5 push-ups','After I brush my teeth','Do them right there, by the sink.'],['Walk 20 minutes','Walk 5 minutes','After lunch','Keep your shoes by the door.'],['Stretch for 10 minutes','Stretch 1 minute','After I wake up','Leave a mat on the floor.'],['Go for a run','Run 1 minute','After I wake up','Sleep in your running clothes. Really.'],['Practise my sport','Touch the ball / gear','After homework','Keep your gear packed in one bag.']]],
+['sleep','Sleep','Better nights, better days',[['Phone out of the bedroom','Put my phone on the desk','At 10 pm','Charge it in another room.'],['Lights out on time','Get into bed on time','At 10:30 pm','Set a “go to bed” alarm.'],['No screens before bed','5 screen-free minutes','After I brush my teeth at night','Keep a book by the bed instead.'],['Wake up at the same time','Get up at the first alarm','When my alarm rings','Put the alarm across the room.'],['Make my bed','Straighten the pillow','After I get up','It takes 60 seconds. Time it once.']]],
+['health','Health','Water, food, body care',[['Drink water','Drink 1 glass','After I wake up','Keep a full bottle on your desk.'],['Eat a fruit','Eat 1 bite of fruit','With lunch','Keep fruit where you can see it.'],['Floss','Floss 1 tooth','After I brush at night','Keep floss next to your toothbrush.'],['Eat vegetables','1 spoon of veggies','At dinner','Put them on your plate first.'],['Take the stairs','Climb 1 floor','When I see a lift','Decide once: stairs if it’s under 3 floors.']]],
+['mind','Mind','Calm, mood, mental health',[['Write 1 gratitude','Write 3 words','Before bed','Keep a small notebook by the bed.'],['Meditate 5 minutes','Take 3 slow breaths','After I wake up','Same spot, same time.'],['Journal','Write 1 line','Before bed','One line is enough. Really.'],['Check my mood','Name how I feel','After lunch','Rate it 1–5. That’s it.'],['Breathe before a test','1 slow breath','Before a class or test','Breathe out longer than you breathe in.']]],
+['skill','Skills','Languages, coding, learning',[['Practise a language','Do 1 lesson','After breakfast','Learn on the bus, not in bed.'],['Code for 20 minutes','Open my project','After homework','Leave your project open when you stop.'],['Learn something new','Watch 1 short lesson','After dinner','Save lessons to one playlist.'],['Solve chess puzzles','Solve 1 puzzle','After lunch','Keep the app on your home screen.'],['Practise typing','1 typing test','After homework','Track your speed weekly, not daily.']]],
+['creative','Creative','Art, music, writing',[['Draw','Sketch for 2 minutes','After school','Keep a sketchbook in your bag.'],['Practise an instrument','Play 1 scale','After school','Leave it out of its case.'],['Write','Write 50 words','Before bed','Write badly. Fix it tomorrow.'],['Take a photo','Take 1 photo','On my way home','Look for one thing you’d normally ignore.'],['Make music','Record 1 idea','After homework','Hum into your voice notes. Counts.']]],
+['money','Money','Saving and spending',[['Log my spending','Log 1 expense','Before bed','Log it in Savr.'],['Save a little','Save ₹10','When I get pocket money','Move it before you can spend it.'],['Wait before buying','Wait 1 day','When I want to buy something','Add it to a wishlist first.'],['Check my balance','Open my money app','On Sunday evening','Same time every week.']]],
+['social','People','Friends and family',[['Message a friend','Send 1 message','After lunch','Reply to someone you’ve been ignoring.'],['Help at home','Do 1 chore','After dinner','Pick the chore before you sit down.'],['Call grandparents','Say hi','On Sunday','Put it on a weekly alarm.'],['Say something kind','1 kind word','At school','Be specific: what exactly was good?']]],
+['digital','Screen time','Less phone, more life',[['No phone first 30 minutes','No phone for 5 minutes','After I wake up','Charge it outside your room.'],['Phone-free meals','Phone face down','When I sit down to eat','Leave it in another room.'],['Less social media','Close the app once','When I open a social app','Move social apps off your home screen.'],['Screen-free hour','10 screen-free minutes','After homework','Grayscale mode makes your phone boring.']]],
+['faith','Faith','Prayer and reflection',[['Pray','Say 1 short prayer','After I wake up','Same place every morning.'],['Read scripture','Read 1 verse','Before bed','Keep it by your bed.'],['Sit in silence','1 minute of silence','After I wake up','Before the phone, not after.'],['Give thanks','Thank for 1 thing','Before meals','Pause for one breath before eating.']]],
+['career','Career','Jobs, portfolio, future',[['Apply for 1 job or internship','Open 1 listing','After lunch','Save good listings as you see them.'],['Work on my portfolio','Fix 1 small thing','After dinner','Keep a list of small fixes.'],['Take an online course','Watch 1 lesson','After dinner','Watch at 1.25× speed.'],['Reach out to someone','Send 1 message','On Friday','Comment on their work first.'],['Read about my field','Read 1 article','With breakfast','Follow 3 good sources, not 30.']]]];
+var AMAP={};AREAS.forEach(function(a){AMAP[a[0]]=a});
+var ROUT=[['student','School or college','Classes in the day, homework after'],['work','9–5 job','Work in the day, free evenings'],['shift','Shifts or nights','Your hours change or run late'],['flex','Flexible','Home, freelance or your own hours']];
+var RI={student:0,work:1,shift:2,flex:3};
+/* the same moment of the day, said four ways: student | 9–5 | shifts | flexible */
+var CMAP=[['After school','After work','After my shift','In the afternoon'],['After I put my school bag down','After I put my work bag down','After I get home from my shift','When I finish my main task'],['After I change out of uniform','After I change out of work clothes','After I change after my shift','After my midday break'],['After homework','After I unwind from work','After I unwind from my shift','After my main task of the day'],['At school','At work','At work','During the day'],['Before a class or test','Before a meeting','Before my shift','Before a big task'],['On my way to school','On my commute','On my way to my shift','When I start working']];
+var CUESR={student:['After I wake up','After I brush my teeth','After breakfast','After school','After lunch','After I get home','After homework','After dinner','Before bed'],
+work:['After I wake up','After I brush my teeth','After breakfast','On my commute','After lunch','After work','After I get home','After dinner','Before bed'],
+shift:['After I wake up','After I brush my teeth','Before my shift','On my break','After my shift','After I eat','Before bed'],
+flex:['After I wake up','After I brush my teeth','After breakfast','When I start working','After lunch','In the afternoon','After dinner','Before bed']};
+function rout(){return (S&&S.routine)||'student'}
+function cues(r){return CUESR[r||rout()]}
+function adaptCue(c,r){var j=RI[r||rout()];for(var i=0;i<CMAP.length;i++){if(CMAP[i].indexOf(c)>=0)return CMAP[i][j]}return c}
+/* time-of-day slots so the list follows your day */
+var SLOTS=[['m','Morning'],['d','Daytime'],['e','Evening'],['n','Night'],['a','Anytime']];
+function slotOf(c){c=(c||'').toLowerCase();if(/night|bed|sleep|pm\b|dinner/.test(c))return 'n';if(/wake|alarm|brush my teeth$|breakfast|commute|first|start working|before my shift/.test(c))return 'm';if(/lunch|at school|at work|break|class|meeting|during the day|big task/.test(c))return 'd';if(/after school|after work|after my shift|get home|bag down|change out|change after|homework|unwind|afternoon|finish work|way home|main task/.test(c))return 'e';return 'a'}
+function nowSlot(){var r=rout(),h=new Date().getHours();if(r==='shift')return '';var b={student:[5,8,14,19],work:[5,9,17,20],flex:[5,11,16,20]}[r];if(h<b[0])return 'n';if(h<b[1])return 'm';if(h<b[2])return 'd';if(h<b[3])return 'e';return 'n'}
+var DN=['M','T','W','T','F','S','S'],DFULL=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+var ACCS=[['cobalt','Cobalt','#4C6FFF'],['sunset','Sunset','#F26B2D'],['amber','Amber','#E9A80F'],['mono','Mono','#111113']];
+var NOTES=[['Habits take about <b>66 days</b> on average to feel automatic, anywhere from 18 to 254. You’re not slow. That’s normal.','Lally et al., 2010'],['Missing <b>one day</b> barely affects a habit. Missing two in a row starts a slide. <b>Never miss twice.</b>','Lally et al., 2010'],['“After I ___, I will ___” plans are one of the best-tested tools in psychology, across hundreds of studies.','Gollwitzer & Sheeran'],['Habits run on <b>cues</b>, not willpower. Same trigger, same place, every day.','Wood & Neal, 2007'],['<b>Make it easy.</b> Small bits of friction decide what you do. Put what you need where you’ll see it.','Wendy Wood'],['Hard day? Do the <b>tiny version</b>. Simple actions turn into habits faster.','Gardner, Lally & Wardle, 2012'],['Mondays and the 1st of the month are natural <b>fresh starts</b>. Gym visits jump on them.','Dai, Milkman & Riis, 2014'],['<b>Coming back</b> after a miss is the move that matters most. In a 61,000-person study, rewarding comebacks worked best.','Milkman et al., 2021'],['Feeling good right after doing a habit helps it stick. <b>Enjoy the tick.</b>','Judah et al., 2018'],['<b>One habit at a time</b> works better than five. Add the next one once this feels easy.','Dalton & Spiller, 2012'],['Imagine what could get in your way and <b>plan for it</b>. Then it can’t surprise you.','Oettingen (WOOP)'],['Pair a habit with something you love, like a playlist you <b>only</b> play while working out.','Milkman et al., 2014'],['Streaks feel great, but breaking one makes people quit. That’s why Habyt <b>forgives one miss</b>.','Silverman & Barasch, 2023'],['Drinking water took ~59 days to become automatic. Exercise took ~91. <b>Harder habits take longer.</b>','Lally et al., 2010']];
+var SCIENCE=[['If-then plans','Every habit is “After I [cue], I will [habit]”. Planning when and where has a strong effect on follow-through.','Gollwitzer & Sheeran, 2006; Sheeran et al., 2024'],['Never miss twice','Your streak survives a single miss and breaks after two in a row. One miss doesn’t hurt habit formation, but a broken streak makes people give up.','Lally et al., 2010; Silverman & Barasch, 2023'],['Habit strength','A score that grows slowly and dips a little when you miss, instead of crashing to zero. Most habits take around 2 months.','Lally et al., 2010; Singh et al., 2024'],['Comebacks','Doing a habit right after a miss gets its own celebration. That was the top idea in a 61,293-person study.','Milkman et al., 2021'],['Start small','Taking on lots of goals at once weakens each one, so Habyt reminds you to keep new habits few and tiny.','Dalton & Spiller, 2012'],['Fits your day','Cues follow your real schedule (school, 9–5, shifts) because habits form around stable, everyday moments.','Wood & Neal, 2007'],['Tiny versions','Each habit has a tiny version for hard days, because small, simple actions become automatic faster.','Gardner, Lally & Wardle, 2012'],['Fresh starts','Habyt nudges you on Mondays and the 1st of the month, when motivation naturally peaks.','Dai, Milkman & Riis, 2014'],['Obstacle plans','Optional: name what gets in the way and plan around it.','Oettingen; Wang et al., 2021'],['No points-as-pay','No coins or XP for each tick. Expected rewards can kill the motivation you already have. Milestones just tell you how you’re doing.','Deci, Koestner & Ryan, 1999'],['No guilt','No sad messages, no leaderboards, and free pauses for exams or sick days.','Silverman & Barasch, 2023; Marlatt']];
+var MS=[['first','First check-in','Tick any habit',function(s){return [s.ticks,1]}],['plan','Made a plan','Every habit has an “After I…” cue',function(s){return [s.planned?1:0,1]}],['back','Comeback','Do a habit right after missing it',function(s){return [s.comebacks,1]}],['c7','7 check-ins','One habit, 7 times',function(s){return [s.maxH,7]}],['pw','Perfect week','7 perfect days in a row',function(s){return [s.bestRun,7]}],['c21','21 check-ins','One habit, 21 times',function(s){return [s.maxH,21]}],['f60','Deep hour','60 minutes of focus',function(s){return [s.fmin,60]}],['s50','Halfway there','A habit at 50% strength',function(s){return [Math.round(s.maxStr*100),50]}],['c66','66 check-ins','The average “automatic” point',function(s){return [s.maxH,66]}],['s80','Strong habit','A habit at 80% strength',function(s){return [Math.round(s.maxStr*100),80]}],['c100','100 check-ins','One habit, 100 times',function(s){return [s.maxH,100]}],['f600','10 hours deep','600 minutes of focus',function(s){return [s.fmin,600]}]];
+
+var S=null;try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+function blank(){return {v:3,started:false,area:'',goal:{text:'',date:''},acc:'cobalt',mode:'light',habits:[],log:{},focus:{},pauses:[],seen:[],fresh:'',updatedAt:0}}
+function migrate(){if(!S||!Array.isArray(S.habits))S=blank();
+  if(!S.v||S.v<3){var cm={study:'study',skills:'skill',health:'health',mind:'mind',life:'mind',other:'mind',math:'study',sci:'study',read:'study',write:'creative',code:'skill'},km={study:'study',fitness:'fitness',skill:'skill',music:'creative',life:'mind'};
+    S.habits.forEach(function(h){h.area=h.area||cm[h.cat]||'mind';delete h.cat;h.cue=h.cue||'';h.tiny=h.tiny||''});
+    S.goal=S.goal||{text:S.applyYear?'Get into MIT':'',date:S.applyYear?S.applyYear+'-11-01':''};S.area=S.area||km[S.goal.kind]||(S.habits[0]&&S.habits[0].area)||'study';delete S.goal.kind;delete S.applyYear;
+    S.acc={cobalt:'cobalt',sunset:'sunset',amber:'amber',graphite:'mono'}[S.theme]||S.acc||'cobalt';delete S.theme;S.seen=[];S.v=3}
+  S.goal=S.goal||{text:'',date:''};S.acc=S.acc||'cobalt';S.mode=S.mode||'light';S.focus=S.focus||{};S.log=S.log||{};S.pauses=S.pauses||[];S.seen=S.seen||[];S.routine=S.routine||'student';
+  S.habits.forEach(function(h){if(!AMAP[h.area])h.area='mind';if(h.cue==null)h.cue='';if(h.tiny==null)h.tiny=''})}
+migrate();
+var CAP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+function P(n){return CAP&&window.Capacitor.Plugins?window.Capacitor.Plugins[n]:null}
+function newOb(){return {step:0,routine:'',areas:[],picks:{},items:[]}}
+
+var tab='today',sheet=null,viewDay=0,ob=newOb(),timer=null,tick=null;
+
+/* time + logic */
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function newId(){return Math.random().toString(36).slice(2,9)+Date.now().toString(36)}
+function pad(n){return (n<10?'0':'')+n}
+function dk(t){var d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function sod(t){var d=new Date(t);d.setHours(0,0,0,0);return d.getTime()}
+function add(t,n){var d=new Date(t);d.setDate(d.getDate()+n);return sod(d.getTime())}
+function wd(t){return (new Date(t).getDay()+6)%7}
+function today(){return sod(Date.now())}
+function paused(t){return S.pauses.some(function(p){return t>=p[0]&&(p[1]==null||t<=p[1])})}
+function isPausedNow(){return S.pauses.some(function(p){return p[1]==null})}
+function due(h,t){return t>=sod(h.created)&&t<=today()&&(h.days==='all'||h.days.indexOf(wd(t))>=0)&&!paused(t)}
+function isDone(h,t){var l=S.log[dk(t)];return !!(l&&l.indexOf(h.id)>=0)}
+function dueOn(t){return S.habits.filter(function(h){return due(h,t)})}
+function perfect(t){var d=dueOn(t);return d.length>0&&d.every(function(h){return isDone(h,t)})}
+/* due days of a habit, oldest→newest (today only if done) */
+function dueDays(h){var r=[],t=sod(h.created),e=today(),g=0;while(t<=e&&g++<3000){if(due(h,t)&&(t<e||isDone(h,t)))r.push(t);t=add(t,1)}return r}
+/* forgiving streak: one miss is forgiven, two in a row breaks it */
+function streak(h){var d=dueDays(h),n=0,miss=0;for(var i=d.length-1;i>=0;i--){if(isDone(h,d[i])){n++;miss=0}else{miss++;if(miss>=2)break}}return n}
+function bestStreak(h){var d=dueDays(h),n=0,b=0,miss=0;d.forEach(function(t){if(isDone(h,t)){n++;miss=0;if(n>b)b=n}else{miss++;if(miss>=2)n=0}});return b}
+/* habit strength: rises with each check-in, dips gently on a miss (≈2 months to ~95%) */
+var MULT=Math.pow(.5,1/13);
+function strength(h){var s=0;dueDays(h).forEach(function(t){s=s*MULT+(isDone(h,t)?1-MULT:0)});return s}
+function prevDue(h,t){for(var i=1;i<=60;i++){var x=add(t,-i);if(x<sod(h.created))return null;if(due(h,x))return x}return null}
+function missedLast(h){var t=today(),p=prevDue(h,t);return p!=null&&!isDone(h,p)}
+function count(h){var n=0;dueDays(h).forEach(function(t){if(isDone(h,t))n++});return n}
+function firstDay(){var m=today();S.habits.forEach(function(h){if(h.created<m)m=sod(h.created)});return m}
+function perfectRun(){var t=today(),n=0,f=firstDay();if(!perfect(t))t=add(t,-1);while(t>=f){if(!dueOn(t).length){t=add(t,-1);continue}if(perfect(t))n++;else break;t=add(t,-1)}return n}
+function stats(){var s={ticks:0,maxH:0,comebacks:0,maxStr:0,bestRun:0,fmin:0,fsess:0,planned:S.habits.length>0&&S.habits.every(function(h){return !!h.cue})};
+  S.habits.forEach(function(h){var d=dueDays(h),c=0;d.forEach(function(t,i){if(isDone(h,t)){c++;if(i>0&&!isDone(h,d[i-1]))s.comebacks++}});s.ticks+=c;if(c>s.maxH)s.maxH=c;var st=strength(h);if(st>s.maxStr)s.maxStr=st});
+  var r=0,f=firstDay();for(var t=f;t<=today();t=add(t,1)){if(!dueOn(t).length)continue;if(perfect(t)){r++;if(r>s.bestRun)s.bestRun=r}else if(t<today())r=0}
+  Object.keys(S.focus).forEach(function(k){s.fmin+=S.focus[k].m||0;s.fsess+=S.focus[k].n||0});return s}
+function earned(){var s=stats();return MS.filter(function(m){var v=m[3](s);return v[0]>=v[1]}).map(function(m){return m[0]})}
+function checkMs(silent){var now=earned(),fresh=now.filter(function(i){return S.seen.indexOf(i)<0});S.seen=now;if(!silent&&fresh.length){var m=MS.filter(function(x){return x[0]===fresh[0]})[0];setTimeout(function(){burst();toast('Milestone: '+m[1],true)},1300)}}
+function noteOfDay(){var n=Math.floor(today()/DAY);return NOTES[((n%NOTES.length)+NOTES.length)%NOTES.length]}
+function isFreshDay(){var d=new Date();return d.getDay()===1||d.getDate()===1}
+
+/* feedback */
+function toast(m,w){var el=$('toast');el.innerHTML='<div class="toast'+(w?' win':'')+'">'+esc(m)+'</div>';clearTimeout(toast.t);toast.t=setTimeout(function(){el.innerHTML=''},2400)}
+function burst(){var fx=$('fx'),c=[getComputedStyle(document.body).getPropertyValue('--acc'),getComputedStyle(document.body).getPropertyValue('--ink'),'#C9C9D1'],h='';for(var i=0;i<36;i++)h+='<i style="left:'+Math.random()*100+'%;background:'+c[i%3]+';animation-delay:'+Math.random()*.35+'s"></i>';fx.innerHTML=h;setTimeout(function(){fx.innerHTML=''},2000)}
+function buzz(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}}
+var I={check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',l:'<path d="M15 18l-6-6 6-6"/>',r:'<path d="M9 18l6-6-6-6"/>',today:'<rect x="3.5" y="4.5" width="17" height="16" rx="3"/><path d="M8 12.5l2.5 2.5L16 9.5"/>',stats:'<path d="M5 20V12M12 20V5M19 20v-5"/>',you:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/>',focus:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>',plus:'<path d="M12 5v14M5 12h14"/>',play:'<path d="M7 4.5l12 7.5-12 7.5z"/>',pause:'<path d="M8 5v14M16 5v14"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',dot:'<circle cx="12" cy="12" r="1"/>'};
+function ic(n,s,c,w){return '<svg width="'+(s||22)+'" height="'+(s||22)+'" viewBox="0 0 24 24" fill="none" stroke="'+(c||'currentColor')+'" stroke-width="'+(w||2)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+I[n]+'</svg>'}
+function ring(pct,label,size){var w=10,r=size/2-w/2-1,c=2*Math.PI*r;return '<div class="ring" style="width:'+size+'px;height:'+size+'px"><svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'" aria-hidden="true"><circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="var(--sf2)" stroke-width="'+w+'"/><circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="var(--acc)" stroke-width="'+w+'" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+(c*(1-Math.max(0,Math.min(1,pct))))+'"/></svg><b>'+label+'</b></div>'}
+function pct(x){return Math.round(x*100)+'%'}
+function planText(h){return h.cue?esc(h.cue)+', '+esc(h.name.charAt(0).toLowerCase()+h.name.slice(1)):esc(h.name)}
+
+/* saving */
+var ref=null,writing=false,again=false,tm=null;
+function save(){S.updatedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}native();clearTimeout(tm);tm=setTimeout(flush,600)}
+function flush(){if(!ref)return;if(writing){again=true;return}writing=true;ref.set(JSON.parse(JSON.stringify(S))).catch(function(e){if(e&&e.code==='unavailable')setTimeout(flush,2000)}).then(function(){writing=false;if(again){again=false;flush()}})}
+function connect(){if(CAP)return;if(!window.claude||!window.claude.use)return;Promise.all([window.claude.use('db'),window.claude.use('user')]).then(function(r){if(!r[0]||!r[1])return;return r[1].id().then(function(uid){if(!uid)return;ref=r[0].doc('data/users/'+uid+'/habits');return ref.get().then(function(snap){var d=snap.exists?snap.data():null;if(d&&d.habits&&(d.updatedAt||0)>=(S.updatedAt||0)){S=JSON.parse(JSON.stringify(d));migrate();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}checkMs(true);render()}else if(S.started)flush()})})}).catch(function(){})}
+
+/* views */
+function vToday(){var base=today(),t=add(base,viewDay),list=dueOn(t),done=list.filter(function(h){return isDone(h,t)}).length,isT=viewDay===0,pr=perfectRun(),h='';
+  var label=isT?'Today':viewDay===-1?'Yesterday':DFULL[wd(t)];
+  h+='<div class="top"><div><div class="lbl">'+new Date(t).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})+'</div><h1>'+label+'</h1></div><div class="row"><button class="navb" data-a="day" data-d="-1" aria-label="Previous day" '+(viewDay<=-6?'disabled':'')+'>'+ic('l',18)+'</button><button class="navb" data-a="day" data-d="1" aria-label="Next day" '+(isT?'disabled':'')+'>'+ic('r',18)+'</button></div></div>';
+  if(isPausedNow()&&isT){h+='<div class="card stack"><b>Paused</b><div class="muted small">Streaks and strength are frozen. Take the time you need.</div><button class="btn sm pri" data-a="resume" style="align-self:flex-start">Resume habits</button></div>';}
+  if(list.length){h+='<div class="stack" style="gap:8px"><div class="row between small"><span class="muted">'+(done===list.length?(isT?'All done today':'All done'):done+' of '+list.length+' done')+'</span>'+(pr>1&&isT?'<span style="font-weight:600">'+pr+' perfect days in a row</span>':'')+'</div><div class="prog"><span style="width:'+(done/list.length*100)+'%"></span></div></div>'}
+  if(isT&&S.goal.text){h+='<div class="row between small"><span class="muted">Working toward</span><span style="font-weight:600;text-align:right;overflow-wrap:anywhere">'+esc(S.goal.text)+goalDays()+'</span></div>'}
+  if(isT&&isFreshDay()&&S.fresh!==dk(base)&&S.habits.length&&!isPausedNow()){h+='<div class="card stack" style="background:var(--acc-soft)"><b>'+(new Date().getDate()===1?'New month':'New week')+'. Fresh start.</b><div class="small muted">Fresh starts are when people are most likely to follow through. Want to tweak a habit or make it a little harder?</div><div class="row"><button class="btn sm pri" data-a="freshGo">Review habits</button><button class="btn sm ghost" data-a="freshNo">Not now</button></div></div>'}
+  if(!isT)h+='<div class="note">View only. You can tick habits only on the day itself.</div>';
+  var ns=isT?nowSlot():'',lastSlot=null,useSlots=list.length>1;list=list.slice().sort(function(p,q){var o='mdena';return o.indexOf(slotOf(p.cue))-o.indexOf(slotOf(q.cue))});
+  list.forEach(function(x){var sl=slotOf(x.cue);if(useSlots&&sl!==lastSlot){lastSlot=sl;var nm=SLOTS.filter(function(z){return z[0]===sl})[0][1];h+='<div class="lbl" style="margin-top:6px'+(sl===ns?';color:var(--ink);font-weight:700':'')+'">'+nm+(sl===ns?' · now':'')+'</div>'}var d=isDone(x,t),st=streak(x),warn=isT&&!d&&missedLast(x),sub=warn?'Missed last time. Don’t miss twice. Tiny counts: '+esc(x.tiny||x.name):(x.cue?esc(x.cue):'')+(x.tiny?(x.cue?' · ':'')+'tiny: '+esc(x.tiny):'');
+    h+='<div class="hrow'+(d?' done':'')+(isT?'':' lock')+'"><button class="tk" id="tk-'+x.id+'" data-a="toggle" data-id="'+x.id+'" aria-pressed="'+d+'" aria-label="'+(d?'Undo ':'Done: ')+esc(x.name)+'" '+(isT?'':'aria-disabled="true"')+'>'+(d?ic('check',22,'var(--on-acc)',2.6):'')+'</button><button class="hb" data-a="detail" data-id="'+x.id+'"><span class="hn">'+esc(x.name)+'</span>'+(sub?'<span class="hm'+(warn?' warn':'')+'">'+sub+'</span>':'')+'</button><div class="hs">'+(st?'<b>'+st+'</b>streak':'')+'</div></div>'});
+  if(!list.length&&S.habits.length&&!(isPausedNow()&&isT))h+='<div class="card muted">Nothing scheduled'+(isT?' today. Rest is part of it.':' this day.')+'</div>';
+  if(!S.habits.length)h+='<button class="btn pri" data-a="new">'+ic('plus',18)+' Add a habit</button>';
+  else if(isT){var n=noteOfDay();h+='<div class="note" style="margin-top:6px">'+n[0]+' <span style="font-size:12px">· '+esc(n[1])+'</span></div>'}
+  return h}
+function goalDays(){if(!S.goal.date)return '';var d=Math.ceil((new Date(S.goal.date+'T23:59:59').getTime()-Date.now())/DAY);return d>=0?' · '+d.toLocaleString('en-IN')+' day'+(d===1?'':'s'):''}
+function vFocus(){var rem=focusRem(),lenM=timer?timer.len:(S.focusLen||25),p=timer?1-rem/(timer.len*60):0,td=S.focus[dk(Date.now())]||{m:0,n:0};
+  var h='<div><div class="lbl">Phone face down. One thing.</div><h1>Focus</h1></div><div class="timer">'+ring(p,'<span id="tclock" style="font-size:46px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums">'+pad(Math.floor(rem/60))+':'+pad(rem%60)+'</span>',240);
+  if(timer)h+='<div class="row"><button class="btn '+(timer.paused?'acc':'pri')+'" data-a="tpause" style="min-width:140px">'+ic(timer.paused?'play':'pause',18)+(timer.paused?' Resume':' Pause')+'</button><button class="btn" data-a="tstop">'+ic('stop',16)+' Stop</button></div>';
+  else{h+='<div class="seg" style="width:100%">'+[15,25,45,60].map(function(m){return '<button data-a="tlen" data-v="'+m+'" aria-pressed="'+(lenM===m)+'">'+m+' min</button>'}).join('')+'</div>';
+    if(S.habits.length)h+='<div class="field" style="width:100%"><label>When it ends, tick (optional)</label><div class="row wrap"><button class="chip" data-a="thab" data-v="" aria-pressed="'+(!S.focusHabit)+'">Nothing</button>'+S.habits.map(function(x){return '<button class="chip" data-a="thab" data-v="'+x.id+'" aria-pressed="'+(S.focusHabit===x.id)+'">'+esc(x.name.length>22?x.name.slice(0,21)+'…':x.name)+'</button>'}).join('')+'</div></div>';
+    h+='<button class="btn acc" data-a="tstart" style="width:100%">'+ic('play',18)+' Start '+lenM+' minutes</button>'}
+  h+='</div><div class="grid2"><div class="card"><div class="lbl">Today</div><div class="stat">'+td.m+' min</div></div><div class="card"><div class="lbl">Sessions</div><div class="stat">'+td.n+'</div></div></div>';
+  return h}
+function vStats(){if(!S.habits.length)return '<h1>Stats</h1><div class="card muted">Add a habit first.</div>';var t=today(),st=stats(),bars='',wk=0,wd2=0;
+  for(var i=6;i>=0;i--){var x=add(t,-i),ds=dueOn(x),dn=ds.filter(function(h){return isDone(h,x)}).length,p=ds.length?dn/ds.length:0;if(!(i===0&&dn<ds.length)){wk+=dn;wd2+=ds.length}bars+='<div><i class="'+(p?'':'zero')+'" style="height:'+Math.max(4,p*100)+'%"></i><span class="'+(i===0?'t':'')+'">'+DN[wd(x)]+'</span></div>'}
+  var nd=new Date(),pm=nd.getMonth()===0?11:nd.getMonth()-1,py=nd.getMonth()===0?nd.getFullYear()-1:nd.getFullYear(),hasPrev=monthStats(py,pm).done>0;
+  var h='<h1>Stats</h1><button class="card" data-a="wrapOpen" data-y="'+nd.getFullYear()+'" data-m="'+nd.getMonth()+'" style="border:0;text-align:left;background:#0C0C0E;color:#F3F3F5;display:flex;justify-content:space-between;align-items:center"><span><span style="display:block;font-size:13px;color:rgba(255,255,255,.6);font-weight:600">Habyt Wrapped</span><b style="font-size:18px">'+MONTHS[nd.getMonth()]+' so far</b></span>'+ic('r',18,'#fff')+'</button>'+(hasPrev?'<button class="btn sm" data-a="wrapOpen" data-y="'+py+'" data-m="'+pm+'" style="align-self:flex-start;margin-top:-4px">'+MONTHS[pm]+' recap</button>':'')+'<div class="card stack"><div class="row between"><span class="lbl">Last 7 days</span><b>'+(wd2?Math.round(wk/wd2*100):0)+'%</b></div><div class="week" aria-hidden="true">'+bars+'</div></div>';
+  h+='<div class="grid3"><div class="card"><div class="lbl">Check-ins</div><div class="stat">'+st.ticks+'</div></div><div class="card"><div class="lbl">Comebacks</div><div class="stat">'+st.comebacks+'</div></div><div class="card"><div class="lbl">Focus</div><div class="stat">'+(st.fmin>=60?Math.floor(st.fmin/60)+'h':st.fmin+'m')+'</div></div></div>';
+  h+='<h2 style="margin-top:6px">Habit strength</h2><div class="note">Strength grows with every check-in and dips a little when you miss. Most habits take about 2 months to get near the top.</div>';
+  S.habits.forEach(function(x){var s=strength(x);h+='<button class="card stack" data-a="detail" data-id="'+x.id+'" style="border:0;text-align:left;width:100%"><div class="row between" style="gap:12px"><b style="min-width:0;overflow-wrap:anywhere">'+esc(x.name)+'</b><b style="font-variant-numeric:tabular-nums">'+pct(s)+'</b></div><div class="prog"><span style="width:'+s*100+'%"></span></div><div class="small muted">'+count(x)+' check-ins · streak '+streak(x)+' · best '+bestStreak(x)+'</div></button>'});
+  return h}
+function vYou(){var s=stats(),got=S.seen,h='<h1>You</h1>';
+  h+='<div class="list"><button class="li" data-a="goal"><span><span class="lbl" style="display:block">Goal</span><b style="overflow-wrap:anywhere">'+(S.goal.text?esc(S.goal.text):'Set a goal (optional)')+'</b>'+(S.goal.date?'<span class="small muted" style="display:block">By '+new Date(S.goal.date+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})+goalDays()+'</span>':'')+'</span>'+ic('r',18)+'</button><button class="li" data-a="routPick"><span><span class="lbl" style="display:block">Your day</span><b>'+esc(ROUT[RI[rout()]][1])+'</b></span>'+ic('r',18)+'</button><button class="li" data-a="areaPick"><span><span class="lbl" style="display:block">Focus area</span><b>'+esc(AMAP[S.area]?AMAP[S.area][1]:'Pick one')+'</b></span>'+ic('r',18)+'</button></div>';
+  h+='<div class="row between" style="margin-top:6px"><h2>Habits</h2><button class="btn sm pri" data-a="new">'+ic('plus',16)+' Add</button></div>';
+  if(S.habits.length)h+='<div class="list">'+S.habits.map(function(x){return '<button class="li" data-a="detail" data-id="'+x.id+'"><span style="min-width:0"><b style="display:block;overflow-wrap:anywhere">'+esc(x.name)+'</b><span class="small muted">'+(x.cue?esc(x.cue)+' · ':'')+(x.days==='all'?'Every day':x.days.map(function(d){return DFULL[d].slice(0,3)}).join(', '))+'</span></span>'+ic('r',18)+'</button>'}).join('')+'</div>';
+  h+='<div class="row between" style="margin-top:6px"><h2>Milestones</h2><span class="lbl">'+got.length+' of '+MS.length+'</span></div><div class="list">'+MS.map(function(m){var v=m[3](s),on=got.indexOf(m[0])>=0;return '<div class="ms'+(on?' on':'')+'"><span class="dot">'+(on?ic('check',16,'var(--on-acc)',2.6):'')+'</span><span style="flex:1;min-width:0"><b style="display:block;font-size:15px">'+esc(m[1])+'</b><span class="small muted">'+esc(m[2])+'</span></span><span class="small muted" style="font-variant-numeric:tabular-nums">'+(on?'':Math.min(v[0],v[1])+'/'+v[1])+'</span></div>'}).join('')+'</div>';
+  h+='<h2 style="margin-top:6px">Look</h2><div class="card stack"><div class="seg">'+[['light','Light'],['dark','Dark'],['auto','Auto']].map(function(m){return '<button data-a="mode" data-v="'+m[0]+'" aria-pressed="'+(S.mode===m[0])+'">'+m[1]+'</button>'}).join('')+'</div><div class="row" style="gap:14px;justify-content:space-around">'+ACCS.map(function(a){return '<div class="stack" style="gap:6px;align-items:center;font-size:12px;font-weight:600"><button class="sw" data-a="acc" data-v="'+a[0]+'" aria-pressed="'+(S.acc===a[0])+'" aria-label="'+a[1]+'" style="background:'+(a[0]==='mono'?'var(--ink)':a[2])+'"></button>'+a[1]+'</div>'}).join('')+'</div></div>';
+  h+='<div class="list" style="margin-top:6px"><button class="li" data-a="science"><b>The science behind Habyt</b>'+ic('r',18)+'</button><button class="li" data-a="'+(isPausedNow()?'resume':'pause')+'"><span><b style="display:block">'+(isPausedNow()?'Resume habits':'Pause habits')+'</b><span class="small muted">For exams, trips or sick days. Streaks stay safe.</span></span>'+ic('r',18)+'</button><button class="li" data-a="backup"><b>Backup &amp; restore</b>'+ic('r',18)+'</button><button class="li" data-a="wipe"><b style="color:var(--bad)">Delete everything</b>'+ic('r',18)+'</button></div>';
+  return h}
+function vOnboard(){var s=ob,h='<div class="steps" aria-hidden="true">'+[0,1,2,3].map(function(i){return '<i class="'+(i<=s.step?'on':'')+'"></i>'}).join('')+'</div>';
+  if(s.step===0){h+='<div><div class="lbl">'+APP+'</div><h1 style="margin-top:6px">What’s your day like?</h1><p class="muted" style="margin:8px 0 0;line-height:1.5">Habyt fits your habits around it.</p></div><div class="stack" style="gap:8px">'+ROUT.map(function(r){return '<button class="opt" data-a="obRout" data-v="'+r[0]+'"><b>'+r[1]+'</b><span>'+r[2]+'</span></button>'}).join('')+'</div>'}
+  else if(s.step===1){h+='<div><button class="more" data-a="obBack">‹ Back</button><h1>What do you want to work on?</h1><p class="muted" style="margin:8px 0 0">Pick as many as you like.</p></div><div class="grid2">'+AREAS.map(function(a){return '<button class="area" data-a="obArea" data-v="'+a[0]+'" aria-pressed="'+(s.areas.indexOf(a[0])>=0)+'"><b>'+a[1]+'</b><span>'+a[2]+'</span></button>'}).join('')+'</div><button class="btn pri" data-a="obNext" '+(s.areas.length?'':'disabled style="opacity:.4"')+'>Next</button>'}
+  else if(s.step===2){var n=Object.keys(s.picks).length;h+='<div><button class="more" data-a="obBack">‹ Back</button><h1>Pick your habits</h1><p class="muted" style="margin:8px 0 0;line-height:1.5">Pick as many as you want. You can add your own on the next screen.</p></div>';
+    s.areas.forEach(function(ak){var A=AMAP[ak];h+='<div class="lbl" style="margin-top:4px">'+A[1]+'</div><div class="stack" style="gap:8px">'+A[3].map(function(x,i){var k=ak+':'+i,on=!!s.picks[k];return '<button class="opt" data-a="obPick" data-k="'+k+'" role="checkbox" aria-checked="'+on+'" style="'+(on?'border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)':'')+'"><b>'+esc(x[0])+'</b><span>'+esc(adaptCue(x[2],s.routine))+' · tiny: '+esc(x[1])+'</span></button>'}).join('')+'</div>'});
+    if(n>3)h+='<div class="note"><b>Heads-up:</b> research says people do best with 1–3 new habits at once. You can keep '+n+', but if it feels like too much, cut back. That’s not quitting.</div>';
+    h+='<div style="position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));"><button class="btn pri" data-a="obNext" style="width:100%">'+(n?'Next · '+n+' habit'+(n===1?'':'s'):'Skip, I’ll write my own')+'</button></div>'}
+  else{h+='<div><button class="more" data-a="obBack">‹ Back</button><h1>Your plan</h1><p class="muted" style="margin:8px 0 0;line-height:1.5">Each habit is tied to something you already do. Change anything you like.</p></div>';
+    s.items.forEach(function(it,i){var cs=cues(s.routine).slice();if(it.cue&&cs.indexOf(it.cue)<0)cs.unshift(it.cue);
+      h+='<div class="card stack" style="gap:8px"><div class="row between"><span class="lbl">Habit '+(i+1)+'</span><button class="more" data-a="obDel" data-i="'+i+'" style="padding:0">Remove</button></div><select class="input" data-oi="'+i+'" data-of="cue" aria-label="When">'+(it.cue?'':'<option value="">When? Pick a moment</option>')+cs.map(function(c){return '<option'+(c===it.cue?' selected':'')+'>'+esc(c)+'</option>'}).join('')+'</select><span class="lbl">I will…</span><input class="input" data-oi="'+i+'" data-of="name" maxlength="60" placeholder="I will… e.g. do 10 push-ups" value="'+esc(it.name)+'" aria-label="Habit"><span class="lbl">On a hard day, at least…</span><input class="input" data-oi="'+i+'" data-of="tiny" maxlength="60" placeholder="e.g. 1 push-up (optional)" value="'+esc(it.tiny)+'" aria-label="Tiny version"></div>'});
+    h+='<button class="btn" data-a="obAdd">'+ic('plus',16)+' Write my own habit</button><div class="err" id="oerr" role="alert"></div><button class="btn pri" data-a="obStart" '+(s.items.length?'':'disabled style="opacity:.4"')+'>Start with '+s.items.length+' habit'+(s.items.length===1?'':'s')+'</button>'}
+  return h}
+
+/* sheets */
+function head(t){return '<div class="row between"><h2>'+t+'</h2><button class="x" data-a="close" aria-label="Close">'+ic('x',18)+'</button></div>'}
+function sheetHTML(){if(!sheet)return '';var s=sheet,b='';
+  if(s.kind==='detail'){var x=S.habits.filter(function(q){return q.id===s.id})[0];if(!x){sheet=null;return ''}var st=strength(x),c=count(x),nx=[7,21,66,100,200,365].filter(function(n){return n>c})[0]||c,pv=[0,7,21,66,100,200].filter(function(n){return n<=c}).pop()||0,cells='',t=today(),start=add(t,-(27+wd(t)));
+    for(var i=0;i<35;i++){var d=add(start,i);cells+='<span class="'+(d>t?'na':paused(d)?'p':!due(x,d)?'na':isDone(x,d)?'on':'')+(d===t?' today':'')+'"></span>'}
+    var tip=(AMAP[x.area]?AMAP[x.area][3]:[]).filter(function(q){return q[0]===x.name})[0];
+    b=head(esc(x.name))+'<div class="card plan" style="font-size:18px"><em>'+esc(x.cue||'Any time')+'</em>, I will '+esc(x.name.charAt(0).toLowerCase()+x.name.slice(1))+'.'+(x.tiny?'<div class="small muted" style="font-weight:500;margin-top:6px">Tiny version: '+esc(x.tiny)+'</div>':'')+'</div>';
+    b+='<div class="grid3"><div class="card"><div class="lbl">Strength</div><div class="stat">'+pct(st)+'</div></div><div class="card"><div class="lbl">Streak</div><div class="stat">'+streak(x)+'</div></div><div class="card"><div class="lbl">Best</div><div class="stat">'+bestStreak(x)+'</div></div></div>';
+    b+='<div class="stack" style="gap:6px"><div class="row between small"><span class="muted">Next milestone</span><b>'+c+' / '+nx+' check-ins</b></div><div class="prog"><span style="width:'+(nx>pv?(c-pv)/(nx-pv)*100:100)+'%"></span></div></div>';
+    b+='<div class="stack" style="gap:6px"><div class="lbl">Last 5 weeks</div><div class="heat">'+cells+'</div></div>';
+    if(x.obstacle)b+='<div class="card small"><b>If '+esc(x.obstacle.charAt(0).toLowerCase()+x.obstacle.slice(1))+'</b>, I will '+esc(x.plan||'do the tiny version')+'.</div>';
+    if(x.pair)b+='<div class="card small">Only while doing this: <b>'+esc(x.pair)+'</b></div>';
+    if(tip)b+='<div class="note"><b>Make it easy:</b> '+esc(tip[3])+'</div>';
+    if(x.remind&&st>=.8)b+='<div class="note"><b>This habit is getting automatic.</b> Try switching its reminder off and let the cue do the work. Reminders forever can stop habits becoming automatic.</div>';
+    b+='<div class="grid2"><button class="btn acc" data-a="shareHabit" data-id="'+x.id+'">Share progress</button><button class="btn" data-a="edit" data-id="'+x.id+'">Edit habit</button></div>'}
+  else if(s.kind==='habit'){var A=AMAP[s.area]||AMAP.study,many=!s.id&&S.habits.length>=4;
+    b=head(s.id?'Edit habit':'New habit');
+    if(many)b+='<div class="note"><b>Tip:</b> new habits stick best when your current ones already feel easy.</div>';
+    if(!s.id)b+='<div class="field"><label>Area</label><div class="row wrap">'+AREAS.map(function(a){return '<button class="chip" data-a="harea" data-v="'+a[0]+'" aria-pressed="'+(s.area===a[0])+'">'+a[1]+'</button>'}).join('')+'</div></div><div class="field"><label>Ideas</label><div class="stack" style="gap:6px">'+A[3].filter(function(q){return !S.habits.some(function(h){return h.name===q[0]})}).map(function(q){return '<button class="opt" data-a="hidea" data-n="'+esc(q[0])+'" style="min-height:52px;padding:10px 14px"><b>'+esc(q[0])+'</b><span>'+esc(adaptCue(q[2]))+' · tiny: '+esc(q[1])+'</span></button>'}).join('')+'</div></div>';
+    b+='<div class="field"><label for="hn">I will…</label><input class="input" id="hn" maxlength="60" placeholder="e.g. Read 10 pages" value="'+esc(s.name)+'" data-c="name"></div>';
+    b+='<div class="field"><label>After I… (your cue)</label><div class="row wrap">'+cues().map(function(c){return '<button class="chip" data-a="hcue" data-v="'+esc(c)+'" aria-pressed="'+(s.cue===c)+'">'+esc(c.replace(/^After I /,'').replace(/^After /,''))+'</button>'}).join('')+'</div><input class="input" id="hc" maxlength="50" placeholder="Or type your own" value="'+esc(cues().indexOf(s.cue)>=0?'':s.cue)+'" data-c="cue"></div>';
+    b+='<div class="field"><label for="ht">Tiny version for hard days</label><input class="input" id="ht" maxlength="60" placeholder="e.g. Read 1 page" value="'+esc(s.tiny)+'" data-c="tiny"></div>';
+    if(CAP)b+='<div class="field"><label for="hr">Reminder</label><div class="row"><input class="input" id="hr" type="time" value="'+esc(s.remind)+'" data-c="remind" style="flex:1"><button class="chip" data-a="remOff" aria-pressed="'+(!s.remind)+'">Off</button></div><span class="small muted">Time it to your cue. The reminder quotes your plan.</span></div>';
+    b+='<div class="field"><label>Days</label><div class="row wrap"><button class="chip" data-a="alld" aria-pressed="'+(s.days.length===7)+'">Every day</button>'+DN.map(function(n,i){return '<button class="chip" data-a="dayt" data-v="'+i+'" aria-pressed="'+(s.days.indexOf(i)>=0)+'" aria-label="'+DFULL[i]+'">'+n+'</button>'}).join('')+'</div></div>';
+    if(s.adv)b+='<div class="field"><label for="ho">What might get in the way?</label><input class="input" id="ho" maxlength="60" placeholder="e.g. I’m too tired after school" value="'+esc(s.obstacle)+'" data-c="obstacle"></div><div class="field"><label for="hp">Then I will…</label><input class="input" id="hp" maxlength="60" placeholder="e.g. do the tiny version" value="'+esc(s.plan)+'" data-c="plan"></div><div class="field"><label for="hpair">Pair it with something you love (only while doing it)</label><input class="input" id="hpair" maxlength="60" placeholder="e.g. my favourite playlist" value="'+esc(s.pair)+'" data-c="pair"></div>';
+    else b+='<button class="more" data-a="adv">+ Obstacle plan and pairing (optional)</button>';
+    b+=(s.err?'<div class="err" role="alert">'+esc(s.err)+'</div>':'')+'<button class="btn pri" data-a="saveHabit">Save</button>'+(s.id?'<button class="btn danger ghost" data-a="delHabit">'+(s.confirm?'Tap again. This deletes its history too.':'Delete habit')+'</button>':'')}
+  else if(s.kind==='goal'){b=head('Your goal')+'<div class="field"><label for="gt">What are you working toward?</label><input class="input" id="gt" maxlength="60" placeholder="e.g. Get into MIT, run 5 km, learn guitar" value="'+esc(s.text)+'" data-c="text"></div><div class="field"><label for="gd">By when? (optional, shows a countdown)</label><input class="input" id="gd" type="date" value="'+esc(s.date)+'" data-c="date"></div><button class="btn pri" data-a="saveGoal">Save</button>'+(S.goal.text?'<button class="btn ghost" data-a="clearGoal">Remove goal</button>':'')}
+  else if(s.kind==='area'){b=head('Focus area')+'<div class="grid2">'+AREAS.map(function(a){return '<button class="area" data-a="setArea" data-v="'+a[0]+'" aria-pressed="'+(S.area===a[0])+'"><b>'+a[1]+'</b><span>'+a[2]+'</span></button>'}).join('')+'</div>'}
+  else if(s.kind==='share'){b=head('Share')+'<img class="shot" src="'+s.img+'" alt="Share card preview">'+'<button class="btn acc" data-a="doShare">Share</button>'}
+  else if(s.kind==='rout'){b=head('Your day')+'<div class="note">Habyt will rewrite your cues to match, like “After school” becoming “After work”.</div><div class="stack" style="gap:8px">'+ROUT.map(function(r){return '<button class="opt" data-a="setRout" data-v="'+r[0]+'" style="'+(rout()===r[0]?'border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)':'')+'"><b>'+r[1]+'</b><span>'+r[2]+'</span></button>'}).join('')+'</div>'}
+  else if(s.kind==='science'){b=head('The science')+'<div class="note">Every part of Habyt is based on published research, not guesses.</div><div class="list">'+SCIENCE.map(function(q){return '<div class="ms" style="align-items:flex-start"><span style="flex:1"><b style="display:block">'+esc(q[0])+'</b><span class="small muted" style="display:block;line-height:1.5;margin-top:2px">'+esc(q[1])+'</span><span style="display:block;font-size:12px;margin-top:4px;font-weight:600">'+esc(q[2])+'</span></span></div>'}).join('')+'</div>'}
+  else if(s.kind==='wipe'){b=head('Delete everything?')+'<p class="muted" style="line-height:1.5;margin:0">This deletes your goal, '+S.habits.length+' habit'+(S.habits.length===1?'':'s')+', every check-in and all milestones. You can’t undo it.</p><div class="field"><label for="wc">Type DELETE to confirm</label><input class="input" id="wc" autocomplete="off" value="'+esc(s.txt||'')+'" data-c="txt"></div>'+(s.err?'<div class="err" role="alert">'+esc(s.err)+'</div>':'')+'<button class="btn danger" data-a="wipeGo">Delete everything</button><button class="btn ghost" data-a="close">Cancel</button>'}
+  else if(s.kind==='backup'){b=head('Backup &amp; restore')+'<textarea class="input" readonly id="bk" style="min-height:100px;padding:12px;font-family:ui-monospace,monospace;font-size:12px">'+esc(JSON.stringify(S))+'</textarea><button class="btn sm" data-a="copy">'+(s.copied?'Copied':'Copy backup')+'</button><div class="field"><label for="rs">Restore</label><textarea class="input" id="rs" style="min-height:100px;padding:12px;font-family:ui-monospace,monospace;font-size:12px" placeholder="Paste a backup here" data-c="restore">'+esc(s.restore||'')+'</textarea></div>'+(s.err?'<div class="err">'+esc(s.err)+'</div>':'')+'<button class="btn pri" data-a="restore">'+(s.confirm?'Tap again. This replaces everything.':'Restore')+'</button>'}
+  return '<div class="overlay" data-a="bg"><div class="sheet" role="dialog" aria-modal="true">'+b+'</div></div>'}
+
+/* ===== native: reminders + widget ===== */
+var natT=null;
+function native(){if(!CAP)return;clearTimeout(natT);natT=setTimeout(function(){pushWidget();scheduleAll()},400)}
+function hm2ms(t,v){var p=(v||'').split(':');var d=new Date(t);d.setHours(+p[0]||0,+p[1]||0,0,0);return d.getTime()}
+function defaultTime(c){c=(c||'').toLowerCase();var r=rout();var m=c.match(/at (\d{1,2})(?::(\d\d))? ?pm/);if(m)return pad(+m[1]+12)+':'+(m[2]||'00');
+  if(/wake|alarm|get up|brush my teeth$/.test(c))return r==='work'?'06:45':'07:00';if(/breakfast/.test(c))return '07:45';if(/commute|way to school|start work/.test(c))return '08:30';if(/lunch|break/.test(c))return '13:30';
+  if(/after school|bag down|uniform/.test(c))return '15:30';if(/after work|work bag|work clothes/.test(c))return '17:45';if(/homework|unwind/.test(c))return '19:00';if(/get home/.test(c))return r==='work'?'18:15':'16:00';if(/afternoon/.test(c))return '15:00';
+  if(/dinner/.test(c))return '20:30';if(/bed|night/.test(c))return '22:00';return ''}
+function scheduleAll(){var LN=P('LocalNotifications');if(!LN)return;LN.getPending().then(function(r){var ids=(r&&r.notifications||[]).map(function(n){return {id:n.id}});return ids.length?LN.cancel({notifications:ids}):null}).then(function(){
+  var list=[],now=Date.now();S.habits.forEach(function(h,hi){if(!h.remind)return;for(var i=0;i<7;i++){var t=add(today(),i);if(t<sod(h.created))continue;if(!(h.days==='all'||h.days.indexOf(wd(t))>=0))continue;if(paused(t)||(isPausedNow()&&t>=today()))continue;if(i===0&&isDone(h,t))continue;var at=hm2ms(t,h.remind);if(at<=now)continue;
+    list.push({id:(hi+1)*100+i,title:h.name,body:(h.cue?h.cue+' → ':'')+h.name+(h.tiny?'. Hard day? '+h.tiny+' counts.':''),schedule:{at:new Date(at),allowWhileIdle:true},smallIcon:'ic_stat_habyt',iconColor:'#4C6FFF',extra:{id:h.id}})}});
+  return list.length?LN.schedule({notifications:list}):null}).catch(function(){})}
+function askNotify(){var LN=P('LocalNotifications');if(!LN||S.askedN)return;S.askedN=true;save();LN.requestPermissions().then(function(r){if(r&&r.display==='granted'){scheduleAll();toast('Reminders on. They’ll quote your plan.')}}).catch(function(){})}
+function pushWidget(){var PR=P('Preferences');if(!PR)return;var t=today(),acc={cobalt:'#4C6FFF',sunset:'#F26B2D',amber:'#E9A80F',mono:'#111113'}[S.acc]||'#4C6FFF';
+  var snap={date:dk(t),acc:acc,paused:isPausedNow(),items:S.habits.map(function(h){return {id:h.id,name:h.name,cue:h.cue,days:h.days==='all'?[0,1,2,3,4,5,6]:h.days,created:dk(h.created),done:isDone(h,t)}})};
+  PR.set({key:'widget',value:JSON.stringify(snap)}).then(function(){var W=P('HabytWidget');if(W)W.refresh().catch(function(){})}).catch(function(){})}
+function pullWidget(){var PR=P('Preferences');if(!PR)return Promise.resolve();return PR.get({key:'widget_ticks'}).then(function(r){var ev=[];try{ev=JSON.parse(r&&r.value||'[]')}catch(e){}if(!ev.length)return;var k=dk(today()),ch=0;
+  ev.forEach(function(e){if(e.d!==k)return;S.log[k]=S.log[k]||[];var ix=S.log[k].indexOf(e.id);if(e.on&&ix<0&&S.habits.some(function(h){return h.id===e.id})){S.log[k].push(e.id);ch++}if(!e.on&&ix>=0){S.log[k].splice(ix,1);ch++}});if(S.log[k]&&!S.log[k].length)delete S.log[k];
+  return PR.remove({key:'widget_ticks'}).then(function(){if(ch){checkMs(true);save();render()}})}).catch(function(){})}
+
+/* ===== share images ===== */
+function accHex(){return getComputedStyle(document.body).getPropertyValue('--acc').trim()||'#4C6FFF'}
+function wrapText(c,t,x,y,max,lh,lines){var w=t.split(' '),line='',n=0;for(var i=0;i<w.length;i++){var test=line?line+' '+w[i]:w[i];if(c.measureText(test).width>max&&line){c.fillText(line,x,y);y+=lh;line=w[i];if(++n>=lines-1){var rest=w.slice(i).join(' ');while(c.measureText(rest+'…').width>max&&rest.length)rest=rest.slice(0,-1);c.fillText(rest+(rest===w.slice(i).join(' ')?'':'…'),x,y);return y+lh}}else line=test}c.fillText(line,x,y);return y+lh}
+function card(o){var W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;var c=cv.getContext('2d'),A=accHex(),F='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif',isMono=S.acc==='mono';if(isMono)A='#FFFFFF';
+  c.fillStyle='#0C0C0E';c.fillRect(0,0,W,H);c.fillStyle=A;c.beginPath();c.arc(96,112,14,0,7);c.fill();c.fillStyle='#F3F3F5';c.font='700 44px '+F;c.fillText('Habyt',124,128);
+  c.fillStyle='rgba(255,255,255,.55)';c.font='600 38px '+F;c.fillText(o.kicker||'',80,250);c.fillStyle='#F3F3F5';c.font='700 76px '+F;var y=wrapText(c,o.title||'',80,340,920,88,2);
+  var bs=o.heat?230:300;c.fillStyle=A;c.font='800 '+bs+'px '+F;c.fillText(String(o.big),72,y+bs*.8);c.fillStyle='#F3F3F5';c.font='700 56px '+F;c.fillText(o.unit||'',84,y+bs*.8+86);y+=bs*.8+160;
+  if(o.bar!=null){c.fillStyle='rgba(255,255,255,.14)';rr(c,80,y,920,22,11);c.fillStyle=A;rr(c,80,y,Math.max(22,920*o.bar),22,11);c.fillStyle='rgba(255,255,255,.7)';c.font='600 36px '+F;c.fillText(o.barLabel||'',80,y+80);y+=130}
+  if(o.stats){o.stats.forEach(function(st,i){var x=80+(i%2)*470,yy=y+Math.floor(i/2)*150;c.fillStyle='rgba(255,255,255,.08)';rr(c,x,yy,450,130,24);c.fillStyle='#F3F3F5';c.font='800 56px '+F;c.fillText(String(st[0]),x+30,yy+70);c.fillStyle='rgba(255,255,255,.6)';c.font='600 30px '+F;c.fillText(st[1],x+30,yy+110)});}
+  if(o.heat){var cs=50,gp=10,x0=80,y0=Math.min(y,H-170-5*(cs+gp));o.heat.forEach(function(v,i){c.fillStyle=v===1?A:v===0?'rgba(255,255,255,.14)':'rgba(255,255,255,.04)';rr(c,x0+(i%7)*(cs+gp),y0+Math.floor(i/7)*(cs+gp),cs,cs,12)})}
+  c.fillStyle='rgba(255,255,255,.45)';c.font='600 32px '+F;c.fillText(o.foot||'Built with Habyt',80,H-80);return cv.toDataURL('image/png')}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();c.fill()}
+function habitCard(h){var t=today(),start=add(t,-(27+wd(t))),heat=[];for(var i=0;i<35;i++){var d=add(start,i);heat.push(d>t||!due(h,d)?-1:isDone(h,d)?1:0)}var st=strength(h),n=count(h);
+  return card({kicker:h.cue?h.cue:'My habit',title:h.name,big:n,unit:'check-in'+(n===1?'':'s'),bar:st,barLabel:'Habit strength '+pct(st)+' · streak '+streak(h),heat:heat,foot:'Built with Habyt · science-backed habits'})}
+function openShare(img,text,name){sheet={kind:'share',img:img,text:text,name:name||'habyt.png'};render()}
+function doShare(){var s=sheet;if(!s)return;var b64=s.img.split(',')[1];
+  if(CAP){var FS=P('Filesystem'),SH=P('Share');if(FS&&SH){FS.writeFile({path:s.name,data:b64,directory:'CACHE'}).then(function(r){return SH.share({title:'Habyt',text:s.text,files:[r.uri],dialogTitle:'Share'})}).catch(function(){});return}}
+  try{var bin=atob(b64),arr=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);var file=new File([arr],s.name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],text:s.text}).catch(function(){});return}}catch(e){}
+  var a=document.createElement('a');a.href=s.img;a.download=s.name;document.body.appendChild(a);a.click();a.remove();toast('Image saved')}
+
+/* ===== monthly Wrapped ===== */
+var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+var wrap=null;
+function monthStats(y,m){var st=sod(new Date(y,m,1).getTime()),en=Math.min(sod(new Date(y,m+1,0).getTime()),today()),r={due:0,done:0,perfect:0,active:0,comebacks:0,best:0,per:{},wd:[0,0,0,0,0,0,0],focus:0,fsess:0,days:0};
+  for(var t=st;t<=en;t=add(t,1)){r.days++;var ds=dueOn(t),dn=0;ds.forEach(function(h){if(t===today()&&!isDone(h,t))return;r.due++;if(isDone(h,t)){dn++;r.done++;r.per[h.id]=(r.per[h.id]||0)+1;r.wd[wd(t)]++}});if(dn)r.active++;if(ds.length&&perfect(t))r.perfect++}
+  S.habits.forEach(function(h){var d=dueDays(h).filter(function(t){return t>=st&&t<=en}),n=0,miss=0,all=dueDays(h);d.forEach(function(t){if(isDone(h,t)){var ix=all.indexOf(t);if(ix>0&&!isDone(h,all[ix-1]))r.comebacks++;n++;miss=0;if(n>r.best)r.best=n}else{miss++;if(miss>=2)n=0}})});
+  var pre=y+'-'+pad(m+1);Object.keys(S.focus).forEach(function(k){if(k.indexOf(pre)===0){r.focus+=S.focus[k].m||0;r.fsess+=S.focus[k].n||0}});
+  var top=null;S.habits.forEach(function(h){if(r.per[h.id]&&(!top||r.per[h.id]>r.per[top.id]))top=h});r.top=top;r.rate=r.due?r.done/r.due:0;var bw=-1,bv=0;r.wd.forEach(function(v,i){if(v>bv){bv=v;bw=i}});r.bestDay=bw;return r}
+function slides(y,m){var r=monthStats(y,m),M=MONTHS[m],live=(y===new Date().getFullYear()&&m===new Date().getMonth()),L=[];
+  L.push('<div class="k">Habyt Wrapped</div><div class="t" style="font-size:44px">Your '+M+(live?' so far':'')+'.</div><div class="s">Tap to see how it went.</div>');
+  L.push('<div class="k">You checked in</div><div class="big">'+r.done+'</div><div class="t">time'+(r.done===1?'':'s')+'</div><div class="s">Across '+r.active+' active day'+(r.active===1?'':'s')+' this month.</div>');
+  if(r.top)L.push('<div class="k">Your top habit</div><div class="t" style="font-size:40px">'+esc(r.top.name)+'</div><div class="big" style="font-size:64px">'+r.per[r.top.id]+'×</div><div class="s">'+esc(r.top.cue||'')+'</div>');
+  var pc=Math.round(r.rate*100);L.push('<div class="k">Follow-through</div><div class="big">'+pc+'%</div><div class="s">'+(pc>=80?'That’s elite. Most people never get here.':pc>=50?'More yes than no. That’s how habits form.':'Rough month, and that’s okay. Habits take about 2 months, and every check-in still counted.')+'</div>');
+  L.push(r.comebacks?'<div class="k">Comebacks</div><div class="big">'+r.comebacks+'</div><div class="s">You missed, then came back. In research, coming back after a miss is what separates people who build habits from people who quit.</div>':'<div class="k">Longest run</div><div class="big">'+r.best+'</div><div class="t">in a row</div><div class="s">No comebacks needed. You barely missed.</div>');
+  L.push('<div class="k">Perfect days</div><div class="big">'+r.perfect+'</div><div class="s">'+(r.bestDay>=0?'Your strongest day was <b style="color:#fff">'+DFULL[r.bestDay]+'</b>.':'Every habit, done, in one day.')+'</div>');
+  if(r.focus)L.push('<div class="k">Deep focus</div><div class="big">'+(r.focus>=60?Math.floor(r.focus/60)+'h '+(r.focus%60)+'m':r.focus+'m')+'</div><div class="s">'+r.fsess+' focus session'+(r.fsess===1?'':'s')+' with your phone face down.</div>');
+  L.push('<div class="k">'+M+' in one card</div><div class="g"><div><b>'+r.done+'</b><span>check-ins</span></div><div><b>'+pc+'%</b><span>follow-through</span></div><div><b>'+r.perfect+'</b><span>perfect days</span></div><div><b>'+r.comebacks+'</b><span>comebacks</span></div></div><button class="btn acc" data-a="wrapShare" style="margin-top:8px">Share my month</button><button class="btn" data-a="wrapClose" style="background:rgba(255,255,255,.1);color:#fff">Done</button>');
+  return {L:L,r:r,M:M}}
+function openWrap(y,m){wrap={y:y,m:m,i:0,d:slides(y,m)};renderWrap()}
+function renderWrap(){var el=$('wrapL');if(!wrap){el.innerHTML='';return}var n=wrap.d.L.length;el.innerHTML='<div class="wrp" data-a="wrapTap" role="dialog" aria-label="Habyt Wrapped"><div class="bars">'+wrap.d.L.map(function(_,i){return '<i class="'+(i<=wrap.i?'on':'')+'"></i>'}).join('')+'</div><button class="wx" data-a="wrapClose" aria-label="Close">'+ic('x',18,'#fff')+'</button><div class="sl">'+wrap.d.L[wrap.i]+'</div><div class="hint">'+(wrap.i<n-1?'Tap right for next · left to go back':'')+'</div></div>'}
+function maybeAutoWrap(){var d=new Date(),pm=d.getMonth()===0?11:d.getMonth()-1,py=d.getMonth()===0?d.getFullYear()-1:d.getFullYear(),key=py+'-'+pad(pm+1);if(d.getDate()>7||S.wrapSeen===key)return;if(monthStats(py,pm).done<5)return;S.wrapSeen=key;save();setTimeout(function(){openWrap(py,pm)},700)}
+
+
+/* focus timer */
+function focusRem(){if(!timer)return (S.focusLen||25)*60;return timer.paused?timer.left:Math.max(0,Math.round((timer.end-Date.now())/1000))}
+function startTick(){clearInterval(tick);tick=setInterval(function(){if(!timer||timer.paused)return;var r=focusRem(),el=$('tclock');if(el)el.textContent=pad(Math.floor(r/60))+':'+pad(r%60);if(r<=0)finishFocus();else if(tab==='focus'&&r%5===0&&!sheet)render()},1000)}
+function finishFocus(){if(!timer)return;var m=timer.len,k=dk(Date.now()),hid=timer.habit;timer=null;S.timer=null;clearInterval(tick);S.focus[k]=S.focus[k]||{m:0,n:0};S.focus[k].m+=m;S.focus[k].n++;var msg='Focus done. '+m+' minutes.';if(hid){var hh=S.habits.filter(function(x){return x.id===hid})[0];if(hh&&due(hh,today())&&!isDone(hh,today())){S.log[k]=S.log[k]||[];S.log[k].push(hid);msg+=' '+hh.name+' ticked.'}}save();render();burst();toast(msg,true);buzz([200,100,200]);checkMs(false);save()}
+
+function applyLook(){var b=document.body,dark=S.mode==='dark'||(S.mode==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);b.classList.toggle('dark',!!(S.started&&dark));b.setAttribute('data-acc',S.acc||'cobalt');var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',b.classList.contains('dark')?'#0C0C0E':'#FFFFFF')}
+function render(){applyLook();var a=$('app');
+  if(!S.started){a.innerHTML=vOnboard();$('tabs').innerHTML='';$('layer').innerHTML='';return}
+  a.innerHTML=tab==='focus'?vFocus():tab==='stats'?vStats():tab==='you'?vYou():vToday();
+  $('tabs').innerHTML=[['today','today','Today'],['focus','focus','Focus'],['stats','stats','Stats'],['you','you','You']].map(function(x){return '<button data-a="tab" data-t="'+x[0]+'" '+(tab===x[0]?'aria-current="page"':'')+'>'+ic(x[1],22,null,tab===x[0]?2.2:1.8)+x[2]+'</button>'}).join('');
+  $('layer').innerHTML=sheetHTML()}
+function reSheet(){var ae=document.activeElement,id=ae&&ae.id,pos=ae&&ae.selectionStart;$('layer').innerHTML=sheetHTML();if(id&&$(id)){$(id).focus();try{$(id).setSelectionRange(pos,pos)}catch(e){}}}
+function habitSheet(h){var area=h?h.area:(S.area||'study');sheet={kind:'habit',id:h?h.id:'',area:area,name:h?h.name:'',cue:h?h.cue:'',tiny:h?h.tiny:'',days:h?(h.days==='all'?[0,1,2,3,4,5,6]:h.days.slice()):[0,1,2,3,4,5,6],obstacle:h&&h.obstacle||'',plan:h&&h.plan||'',pair:h&&h.pair||'',adv:!!(h&&(h.obstacle||h.pair)),remind:h?(h.remind||''):''}}
+
+document.addEventListener('click',function(ev){var el=ev.target.closest('[data-a]');if(!el)return;var a=el.getAttribute('data-a');
+  if(a==='bg'){if(ev.target===el){sheet=null;render()}return}
+  if(a==='close'){sheet=null;return render()}
+  if(a==='tab'){tab=el.getAttribute('data-t');viewDay=0;window.scrollTo(0,0);return render()}
+  /* onboarding: 3 screens */
+  if(a==='obRout'){ob.routine=el.getAttribute('data-v');ob.step=1;window.scrollTo(0,0);return render()}
+  if(a==='obArea'){var av=el.getAttribute('data-v'),ai=ob.areas.indexOf(av);if(ai>=0){ob.areas.splice(ai,1);Object.keys(ob.picks).forEach(function(k){if(k.split(':')[0]===av)delete ob.picks[k]})}else ob.areas.push(av);return render()}
+  if(a==='obPick'){var pk=el.getAttribute('data-k');if(ob.picks[pk])delete ob.picks[pk];else ob.picks[pk]=Date.now();var y=window.scrollY;render();window.scrollTo(0,y);return}
+  if(a==='obNext'){if(ob.step===1&&!ob.areas.length)return;if(ob.step===2){var keep=ob.items.filter(function(it){return it.custom});ob.items=Object.keys(ob.picks).sort(function(p,q){return ob.picks[p]-ob.picks[q]}).map(function(k){var z=k.split(':'),T=AMAP[z[0]][3][+z[1]];return {name:T[0],tiny:T[1],cue:adaptCue(T[2],ob.routine),area:z[0]}}).concat(keep);if(!ob.items.length)ob.items=[{name:'',tiny:'',cue:'',area:ob.areas[0],custom:true}]}ob.step++;window.scrollTo(0,0);return render()}
+  if(a==='obBack'){ob.step--;return render()}
+  if(a==='obAdd'){ob.items.push({name:'',tiny:'',cue:'',area:ob.areas[0]||'mind',custom:true});render();var ins=document.querySelectorAll('[data-of=name]');if(ins.length)ins[ins.length-1].focus();return}
+  if(a==='obDel'){ob.items.splice(+el.getAttribute('data-i'),1);return render()}
+  if(a==='obStart'){var bad=ob.items.filter(function(it){return !(it.name||'').trim()||!it.cue});if(bad.length){$('oerr').textContent='Every habit needs a “when” and an “I will”. Fill them in or remove the empty one.';return}if(ob.items.length>MAXH){$('oerr').textContent='Max '+MAXH+' habits.';return}
+    S.routine=ob.routine||'student';S.habits=ob.items.map(function(it){return {id:newId(),name:it.name.trim(),cue:it.cue,tiny:(it.tiny||'').trim(),area:it.area,days:'all',created:today(),remind:CAP?defaultTime(it.cue):''}});S.area=ob.areas[0]||'study';S.started=true;checkMs(true);save();tab='today';render();return toast(S.habits.length>1?'Your plan is set. Tick each one when it’s done.':'Your plan is set. Tick it when it’s done.')}
+  if(a==='routPick'){sheet={kind:'rout'};return render()}
+  if(a==='setRout'){var nr=el.getAttribute('data-v'),ch=0;S.habits.forEach(function(x){var c2=adaptCue(x.cue,nr);if(c2!==x.cue){x.cue=c2;ch++}});S.routine=nr;sheet=null;save();render();return toast(ch?'Updated '+ch+' cue'+(ch===1?'':'s')+' to fit your day':'Saved')}
+  if(a==='day'){viewDay=Math.max(-6,Math.min(0,viewDay+(+el.getAttribute('data-d'))));return render()}
+  if(a==='toggle'){if(viewDay!==0)return toast('Past days are locked. Tick on the day.');var t=today(),k=dk(t),id=el.getAttribute('data-id'),hb=S.habits.filter(function(x){return x.id===id})[0];if(!hb)return;S.log[k]=S.log[k]||[];var ix=S.log[k].indexOf(id);
+    if(ix>=0){S.log[k].splice(ix,1);if(!S.log[k].length)delete S.log[k];save();render();checkMs(true);return save()}
+    var wasMiss=missedLast(hb);S.log[k].push(id);save();render();var tk=$('tk-'+id);if(tk)tk.classList.add('pop');buzz(15);
+    var first=stats().ticks===1;
+    if(first){burst();toast('First check-in. That’s how it starts.',true);setTimeout(askNotify,2600)}
+    else if(wasMiss){burst();buzz([30,60,30]);toast('Comeback! You didn’t miss twice.',true)}
+    else if(perfect(t)){burst();toast('Everything done today.',true)}
+    else{var st=streak(hb);toast(st>1&&st%7===0?st+' check-ins in a row.':['Nice.','Done.','Good work.','That counts.','One more rep for your brain.'][Math.floor(Math.random()*5)])}
+    checkMs(first);return save()}
+  if(a==='detail'){sheet={kind:'detail',id:el.getAttribute('data-id')};return render()}
+  if(a==='edit'){habitSheet(S.habits.filter(function(x){return x.id===el.getAttribute('data-id')})[0]);return render()}
+  if(a==='new'){if(S.habits.length>=MAXH)return toast('Max '+MAXH+' habits. Fewer, done well, wins.');habitSheet(null);return render()}
+  if(a==='harea'){sheet.area=el.getAttribute('data-v');return reSheet()}
+  if(a==='hidea'){var q=AMAP[sheet.area][3].filter(function(z){return z[0]===el.getAttribute('data-n')})[0];sheet.name=q[0];sheet.tiny=q[1];sheet.cue=adaptCue(q[2]);if(CAP&&!sheet.id)sheet.remind=defaultTime(sheet.cue);sheet.err='';return reSheet()}
+  if(a==='hcue'){sheet.cue=el.getAttribute('data-v');if(CAP&&!sheet.remind)sheet.remind=defaultTime(sheet.cue);return reSheet()}
+  if(a==='adv'){sheet.adv=true;return reSheet()}
+  if(a==='alld'){sheet.days=sheet.days.length===7?[]:[0,1,2,3,4,5,6];return reSheet()}
+  if(a==='dayt'){var v=+el.getAttribute('data-v'),j=sheet.days.indexOf(v);if(j>=0)sheet.days.splice(j,1);else sheet.days.push(v);sheet.days.sort();return reSheet()}
+  if(a==='saveHabit'){var n2=(sheet.name||'').trim();if(!n2){sheet.err='Write what you will do.';return reSheet()}if(!sheet.days.length){sheet.err='Pick at least one day.';return reSheet()}var days=sheet.days.length===7?'all':sheet.days.slice(),fields={name:n2,cue:(sheet.cue||'').trim(),tiny:(sheet.tiny||'').trim(),days:days,remind:sheet.remind||'',obstacle:(sheet.obstacle||'').trim(),plan:(sheet.plan||'').trim(),pair:(sheet.pair||'').trim()};
+    if(sheet.id){S.habits.forEach(function(x){if(x.id===sheet.id)Object.keys(fields).forEach(function(f){x[f]=fields[f]})})}else{if(S.habits.length>=MAXH){sheet.err='Max '+MAXH+' habits.';return reSheet()}fields.id=newId();fields.area=sheet.area;fields.created=today();S.habits.push(fields)}
+    sheet=null;save();render();checkMs(false);save();return toast(fields.cue?'Saved. '+fields.cue+'.':'Saved. Tip: add an “After I…” cue.')}
+  if(a==='delHabit'){if(!sheet.confirm){sheet.confirm=true;return reSheet()}var gid=sheet.id;S.habits=S.habits.filter(function(x){return x.id!==gid});Object.keys(S.log).forEach(function(k2){S.log[k2]=S.log[k2].filter(function(i2){return i2!==gid});if(!S.log[k2].length)delete S.log[k2]});if(S.focusHabit===gid)S.focusHabit='';sheet=null;checkMs(true);save();render();return toast('Deleted')}
+  if(a==='goal'){sheet={kind:'goal',text:S.goal.text,date:S.goal.date};return render()}
+  if(a==='saveGoal'){S.goal={text:(sheet.text||'').trim(),date:sheet.date||''};sheet=null;save();render();return toast('Goal saved')}
+  if(a==='clearGoal'){S.goal={text:'',date:''};sheet=null;save();render();return toast('Goal removed')}
+  if(a==='areaPick'){sheet={kind:'area'};return render()}
+  if(a==='setArea'){S.area=el.getAttribute('data-v');sheet=null;save();render();return toast('New habit ideas will start from '+AMAP[S.area][1])}
+  if(a==='science'){sheet={kind:'science'};return render()}
+  if(a==='freshGo'){S.fresh=dk(today());save();tab='you';window.scrollTo(0,0);return render()}
+  if(a==='freshNo'){S.fresh=dk(today());save();return render()}
+  if(a==='pause'){if(!isPausedNow())S.pauses.push([today(),null]);save();render();return toast('Paused. Your streaks are safe.')}
+  if(a==='resume'){var t2=today();S.pauses.forEach(function(p){if(p[1]==null)p[1]=add(t2,-1)});S.pauses=S.pauses.filter(function(p){return p[1]>=p[0]});save();render();return toast('Welcome back.',true)}
+  if(a==='mode'){S.mode=el.getAttribute('data-v');save();return render()}
+  if(a==='acc'){S.acc=el.getAttribute('data-v');save();return render()}
+  if(a==='tlen'){S.focusLen=+el.getAttribute('data-v');save();return render()}
+  if(a==='thab'){S.focusHabit=el.getAttribute('data-v');save();return render()}
+  if(a==='tstart'){var L=S.focusLen||25;timer={len:L,end:Date.now()+L*60000,paused:false,habit:S.focusHabit||''};S.timer=timer;save();startTick();return render()}
+  if(a==='tpause'){if(!timer)return;if(timer.paused){timer.end=Date.now()+timer.left*1000;timer.paused=false}else{timer.left=focusRem();timer.paused=true}S.timer=timer;save();return render()}
+  if(a==='tstop'){timer=null;S.timer=null;clearInterval(tick);save();render();return toast('Session stopped')}
+  if(a==='shareHabit'){var sh=S.habits.filter(function(x){return x.id===el.getAttribute('data-id')})[0];if(!sh)return;openShare(habitCard(sh),'I’ve done “'+sh.name+'” '+count(sh)+' times. Building it with Habyt.','habyt-'+sh.id+'.png');return}
+  if(a==='doShare'){doShare();return}
+  if(a==='remOff'){sheet.remind='';return reSheet()}
+  if(a==='wrapOpen'){openWrap(+el.getAttribute('data-y'),+el.getAttribute('data-m'));return}
+  if(a==='wrapClose'){wrap=null;renderWrap();return}
+  if(a==='wrapShare'){var r=wrap.d.r,M=wrap.d.M;var img=card({kicker:'Habyt Wrapped',title:'My '+M+' in habits',big:r.done,unit:'check-ins',stats:[[Math.round(r.rate*100)+'%','follow-through'],[r.perfect,'perfect days'],[r.comebacks,'comebacks'],[r.best,'longest run']],foot:'Built with Habyt · science-backed habits'});wrap=null;renderWrap();openShare(img,'My '+M+' on Habyt: '+r.done+' check-ins.','habyt-wrapped.png');return}
+  if(a==='wrapTap'){if(ev.target.closest('button'))return;var n=wrap.d.L.length,x=ev.clientX/window.innerWidth;if(x<.3){if(wrap.i>0)wrap.i--}else{if(wrap.i<n-1)wrap.i++}renderWrap();return}
+  if(a==='backup'){sheet={kind:'backup'};return render()}
+  if(a==='copy'){var ta=$('bk');ta.select();try{document.execCommand('copy')}catch(e){}if(navigator.clipboard)navigator.clipboard.writeText(ta.value).catch(function(){});sheet.copied=true;return reSheet()}
+  if(a==='restore'){var d;try{d=JSON.parse(sheet.restore||'')}catch(e){}if(!d||!Array.isArray(d.habits)||!d.log){sheet.err='That doesn’t look like a '+APP+' backup.';sheet.confirm=false;return reSheet()}if(!sheet.confirm){sheet.confirm=true;sheet.err='';return reSheet()}S=d;migrate();var td=dk(Date.now());Object.keys(S.log).forEach(function(k3){if(k3>td)delete S.log[k3]});sheet=null;checkMs(true);save();render();return toast('Restored')}
+  if(a==='wipe'){sheet={kind:'wipe',txt:''};render();setTimeout(function(){$('wc')&&$('wc').focus()},50);return}
+  if(a==='wipeGo'){if((sheet.txt||'').trim().toUpperCase()!=='DELETE'){sheet.err='Type DELETE to confirm.';return reSheet()}timer=null;clearInterval(tick);S=blank();try{localStorage.removeItem(KEY)}catch(e){}save();flush();sheet=null;ob=newOb();tab='today';viewDay=0;window.scrollTo(0,0);render();return toast('Everything deleted. Fresh start.')}
+});
+document.addEventListener('input',function(ev){var t=ev.target,c=t.getAttribute&&t.getAttribute('data-c'),o=t.getAttribute&&t.getAttribute('data-o');
+  var oi=t.getAttribute&&t.getAttribute('data-oi');if(oi!=null){ob.items[+oi][t.getAttribute('data-of')]=t.value;var er0=$('oerr');if(er0)er0.textContent='';return}
+  if(o){ob[o]=t.value;if(o==='cue'){document.querySelectorAll('[data-a=obCue]').forEach(function(b){b.setAttribute('aria-pressed','false')})}var pl=$('planLine');if(pl)pl.innerHTML=obPlan();var er=$('oerr');if(er)er.textContent='';return}
+  if(!c||!sheet)return;sheet[c]=t.value;sheet.err='';if(c==='cue')document.querySelectorAll('[data-a=hcue]').forEach(function(b){b.setAttribute('aria-pressed','false')})});
+document.addEventListener('keydown',function(ev){if(ev.key==='Enter'&&ev.target.tagName==='INPUT'){var btn=document.querySelector('[data-a=saveHabit],[data-a=saveGoal],[data-a=wipeGo]');if(btn){ev.preventDefault();btn.click()}}});
+if(window.matchMedia)try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){if(S.mode==='auto')applyLook()})}catch(e){}
+if(S.timer){timer=S.timer;if(!timer.paused&&timer.end<=Date.now())setTimeout(finishFocus,300);else startTick()}
+if(S.started)checkMs(true);
+render();connect();if(S.started)maybeAutoWrap();
+if(CAP){var AP=P('App');pullWidget().then(function(){native()});if(AP){AP.addListener('resume',function(){pullWidget().then(function(){render();native()})});AP.addListener('backButton',function(){if(wrap){wrap=null;renderWrap();return}if(sheet){sheet=null;render();return}if(tab!=='today'){tab='today';render();return}AP.exitApp()})}}
+window.__h={monthStats:monthStats,get S(){return S},streak:streak,bestStreak:bestStreak,strength:strength,stats:stats,perfectRun:perfectRun,earned:earned};
+})();
+</script>
+</body>
+</html>

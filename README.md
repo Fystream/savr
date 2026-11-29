@@ -14,3 +14,7 @@ Add these repository secrets (Settings → Secrets and variables → Actions):
 - `SAVR_STORE_PASSWORD`, `SAVR_KEY_ALIAS`, `SAVR_KEY_PASSWORD`
 
 Never commit the keystore or its passwords.
+
+## Habyt
+
+The `habyt/` folder is a second app, Habyt (a habit tracker). It has its own workflow, "Build Habyt APK", which runs only when files in `habyt/` change. It signs with the same key as Savr.

@@ -3,6 +3,9 @@ name: Build Savr APK
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'habyt/**'
+      - '.github/workflows/build-habyt.yml'
   workflow_dispatch:
 
 jobs:
