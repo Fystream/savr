@@ -334,6 +334,8 @@ function openShare(img,text,name){sheet={kind:'share',img:img,text:text,name:nam
 function doShare(){var s=sheet;if(!s)return;var b64=s.img.split(',')[1];
   if(CAP){var FS=P('Filesystem'),SH=P('Share');if(FS&&SH){FS.writeFile({path:s.name,data:b64,directory:'CACHE'}).then(function(r){return SH.share({title:'Habyt',text:s.text,files:[r.uri],dialogTitle:'Share'})}).catch(function(){});return}}
   try{var bin=atob(b64),arr=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);var file=new File([arr],s.name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],text:s.text}).catch(function(){});return}}catch(e){}
+  var bin2=atob(b64),u8=new Uint8Array(bin2.length);for(var j=0;j<bin2.length;j++)u8[j]=bin2.charCodeAt(j);
+  if(window.claude&&window.claude.use){window.claude.use('downloads').then(function(dl){if(!dl){toast('Long-press the image to save it');return}return dl.save({filename:s.name,data:new Blob([u8],{type:'image/png'})}).then(function(){toast('Image saved')})}).catch(function(e){if(e&&e.code==='declined')return;toast('Long-press the image to save it')});return}
   var a=document.createElement('a');a.href=s.img;a.download=s.name;document.body.appendChild(a);a.click();a.remove();toast('Image saved')}
 
 /* ===== monthly Wrapped ===== */
